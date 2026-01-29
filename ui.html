@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Follow The Path</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1E1E1E;
+            color: #E0E0E0;
+            padding: 16px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .header {
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #333;
+        }
+
+        .title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FFFFFF;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: #B0B0B0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .info-panel {
+            background: #2A2A2A;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+        }
+
+        .info-label {
+            color: #999;
+            font-size: 11px;
+        }
+
+        .info-value {
+            color: #FFFFFF;
+            font-weight: 500;
+            font-size: 12px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        .status-success {
+            background: #00D084;
+        }
+
+        .status-error {
+            background: #FF4D4D;
+        }
+
+        .status-warning {
+            background: #FFB020;
+        }
+
+        .instruction-box {
+            background: #252525;
+            border-left: 3px solid #4A90E2;
+            border-radius: 4px;
+            padding: 12px;
+            margin-bottom: 16px;
+            font-size: 11px;
+            line-height: 1.6;
+            color: #CCC;
+        }
+
+        .instruction-step {
+            margin-bottom: 6px;
+            padding-left: 18px;
+            position: relative;
+        }
+
+        .instruction-step::before {
+            content: attr(data-step);
+            position: absolute;
+            left: 0;
+            font-weight: 600;
+            color: #4A90E2;
+        }
+
+        .control-group {
+            margin-bottom: 16px;
+        }
+
+        .control-label {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+            color: #E0E0E0;
+            margin-bottom: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            cursor: pointer;
+            accent-color: #4A90E2;
+        }
+
+        input[type="radio"] {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            cursor: pointer;
+            accent-color: #4A90E2;
+        }
+
+        .tooltip {
+            margin-left: 6px;
+            color: #666;
+            font-size: 11px;
+            cursor: help;
+        }
+
+        .button {
+            width: 100%;
+            padding: 12px;
+            background: #4A90E2;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 8px;
+        }
+
+        .button:hover {
+            background: #357ABD;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .button-secondary {
+            background: transparent;
+            border: 1px solid #444;
+            color: #CCC;
+        }
+
+        .button-secondary:hover {
+            background: #2A2A2A;
+            border-color: #555;
+            box-shadow: none;
+        }
+
+        .alert {
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 11px;
+            display: flex;
+            align-items: flex-start;
+            line-height: 1.5;
+        }
+
+        .alert-error {
+            background: rgba(255, 77, 77, 0.15);
+            border: 1px solid rgba(255, 77, 77, 0.3);
+            color: #FF9999;
+        }
+
+        .alert-success {
+            background: rgba(0, 208, 132, 0.15);
+            border: 1px solid rgba(0, 208, 132, 0.3);
+            color: #66FFCC;
+        }
+
+        .alert-icon {
+            margin-right: 8px;
+            font-size: 13px;
+        }
+
+        .divider {
+            height: 1px;
+            background: #333;
+            margin: 16px 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Loading state */
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #333;
+            border-top-color: #4A90E2;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="title">Follow The Path</div>
+        <div class="subtitle">Distribute shapes along a selected path</div>
+    </div>
+
+    <div class="section">
+        <div class="instruction-box">
+            <div class="instruction-step" data-step="1.">Select a path (vector line/curve)</div>
+            <div class="instruction-step" data-step="2.">Select shapes to distribute (hold Shift)</div>
+            <div class="instruction-step" data-step="3.">Click "Follow Path" below</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Current Selection</div>
+        <div class="info-panel">
+            <div class="info-row">
+                <div class="info-label">Path Selected</div>
+                <div class="info-value">
+                    <span class="status-indicator" id="pathIndicator"></span>
+                    <span id="pathStatus">No</span>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Shapes Selected</div>
+                <div class="info-value" id="shapeCount">0</div>
+            </div>
+        </div>
+
+        <div id="errorAlert" class="alert alert-error hidden">
+            <span class="alert-icon">⚠</span>
+            <span id="errorMessage"></span>
+        </div>
+
+        <div id="successAlert" class="alert alert-success hidden">
+            <span class="alert-icon">✓</span>
+            <span id="successMessage"></span>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Options</div>
+
+        <div class="control-group">
+            <label class="control-label">
+                <div class="checkbox-wrapper">
+                    <input type="checkbox" id="rotateToPath" checked>
+                    <span>Rotate shapes to follow path</span>
+                    <span class="tooltip"
+                        title="Automatically rotate shapes to align with the path's direction">ⓘ</span>
+                </div>
+            </label>
+        </div>
+
+        <div class="control-group">
+            <div class="section-title" style="margin-bottom: 8px;">Spacing Mode</div>
+
+            <label class="control-label" style="margin-bottom: 6px;">
+                <div class="checkbox-wrapper">
+                    <input type="radio" name="spacingMode" id="spacingEqual" value="equal" checked>
+                    <span>Equal spacing</span>
+                    <span class="tooltip" title="Distribute shapes evenly along the entire path">ⓘ</span>
+                </div>
+            </label>
+
+            <label class="control-label" style="margin-bottom: 8px;">
+                <div class="checkbox-wrapper">
+                    <input type="radio" name="spacingMode" id="spacingCustom" value="custom">
+                    <span>Custom spacing</span>
+                    <span class="tooltip" title="Set a fixed distance (in pixels) between each shape">ⓘ</span>
+                </div>
+            </label>
+
+            <div id="customSpacingInput" class="hidden" style="margin-left: 24px; margin-top: 8px;">
+                <label style="display: block; font-size: 11px; color: #999; margin-bottom: 4px;">
+                    Distance (px)
+                </label>
+                <input type="number" id="customSpacingValue" value="100" min="10" max="1000" step="10"
+                    style="width: 100%; padding: 6px 8px; background: #2A2A2A; border: 1px solid #444; border-radius: 4px; color: #E0E0E0; font-size: 12px;">
+            </div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <button id="followPathBtn" class="button" disabled>
+        <span id="btnText">Follow Path</span>
+    </button>
+
+    <button id="closeBtn" class="button button-secondary">Close</button>
+
+    <script>
+        // State
+        let hasPath = false;
+        let shapeCount = 0;
+        let isProcessing = false;
+
+        // Elements
+        const pathIndicator = document.getElementById('pathIndicator');
+        const pathStatus = document.getElementById('pathStatus');
+        const shapeCountEl = document.getElementById('shapeCount');
+        const errorAlert = document.getElementById('errorAlert');
+        const errorMessage = document.getElementById('errorMessage');
+        const successAlert = document.getElementById('successAlert');
+        const successMessage = document.getElementById('successMessage');
+        const followPathBtn = document.getElementById('followPathBtn');
+        const btnText = document.getElementById('btnText');
+        const rotateToPathCheckbox = document.getElementById('rotateToPath');
+        const closeBtn = document.getElementById('closeBtn');
+
+        // Spacing controls
+        const spacingEqualRadio = document.getElementById('spacingEqual');
+        const spacingCustomRadio = document.getElementById('spacingCustom');
+        const customSpacingInput = document.getElementById('customSpacingInput');
+        const customSpacingValue = document.getElementById('customSpacingValue');
+
+        // Toggle custom spacing input visibility
+        function updateSpacingMode() {
+            if (spacingCustomRadio.checked) {
+                customSpacingInput.classList.remove('hidden');
+            } else {
+                customSpacingInput.classList.add('hidden');
+            }
+        }
+
+        spacingEqualRadio.addEventListener('change', updateSpacingMode);
+        spacingCustomRadio.addEventListener('change', updateSpacingMode);
+
+        // Update UI based on selection
+        function updateSelectionUI(data) {
+            hasPath = data.hasPath;
+            shapeCount = data.shapeCount;
+
+            // Update path indicator
+            if (hasPath) {
+                pathIndicator.className = 'status-indicator status-success';
+                pathStatus.textContent = 'Yes';
+            } else {
+                pathIndicator.className = 'status-indicator status-error';
+                pathStatus.textContent = 'No';
+            }
+
+            // Update shape count
+            shapeCountEl.textContent = shapeCount;
+
+            // Update error state
+            if (data.error) {
+                showError(data.error);
+            } else {
+                hideError();
+            }
+
+            // Enable/disable button
+            updateButtonState();
+        }
+
+        function updateButtonState() {
+            const canExecute = hasPath && shapeCount > 0 && !isProcessing;
+            followPathBtn.disabled = !canExecute;
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorAlert.classList.remove('hidden');
+            successAlert.classList.add('hidden');
+        }
+
+        function hideError() {
+            errorAlert.classList.add('hidden');
+        }
+
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successAlert.classList.remove('hidden');
+            errorAlert.classList.add('hidden');
+        }
+
+        function setProcessing(processing) {
+            isProcessing = processing;
+            updateButtonState();
+
+            if (processing) {
+                btnText.innerHTML = '<span class="loading"></span>Processing...';
+            } else {
+                btnText.textContent = 'Follow Path';
+            }
+        }
+
+        // Event Handlers
+        followPathBtn.addEventListener('click', () => {
+            if (isProcessing) return;
+
+            setProcessing(true);
+            hideError();
+            successAlert.classList.add('hidden');
+
+            parent.postMessage({
+                pluginMessage: {
+                    type: 'FOLLOW_PATH',
+                    rotateToPath: rotateToPathCheckbox.checked,
+                    spacingMode: spacingCustomRadio.checked ? 'custom' : 'equal',
+                    customSpacing: parseInt(customSpacingValue.value) || 100
+                }
+            }, '*');
+        });
+
+        closeBtn.addEventListener('click', () => {
+            parent.postMessage({ pluginMessage: { type: 'CLOSE' } }, '*');
+        });
+
+        // Listen for messages from plugin code
+        window.onmessage = (event) => {
+            const msg = event.data.pluginMessage;
+
+            if (msg.type === 'SELECTION_UPDATE') {
+                updateSelectionUI(msg);
+            } else if (msg.type === 'FOLLOW_PATH_COMPLETE') {
+                setProcessing(false);
+
+                if (msg.success) {
+                    const count = msg.count || 0;
+                    showSuccess(`Successfully distributed ${count} shape${count !== 1 ? 's' : ''} along the path!`);
+                } else if (msg.error) {
+                    showError(msg.error);
+                }
+            }
+        };
+
+        // Request initial state
+        parent.postMessage({ pluginMessage: { type: 'INIT' } }, '*');
+    </script>
+</body>
+
+</html>
